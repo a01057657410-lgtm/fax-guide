@@ -1056,13 +1056,29 @@
     }
 
     function startSpeaking() {
-      if (!canSpeak) {
-        setStatus('이 브라우저에서는 음성 안내를 지원하지 않아요. 팩스번호를 직접 불러 주세요.');
-        return;
-      }
       if (!state.fax) {
         toast('먼저 팩스번호를 넣어 주세요.');
-        flashInput();
+        if (canSpeak) {
+          speakToken++;
+          try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+          if (!koVoice) pickVoice();
+          var prompt = new window.SpeechSynthesisUtterance('먼저 아래에서 내 팩스번호를 입력하고, 내 번호 적용하기를 눌러 주세요.');
+          prompt.lang = 'ko-KR';
+          prompt.rate = 0.9;
+          prompt.pitch = 1;
+          prompt.volume = 1;
+          if (koVoice) prompt.voice = koVoice;
+          window.speechSynthesis.speak(prompt);
+          setStatus('🔊 아래에서 내 팩스번호를 입력해 주세요.');
+          window.setTimeout(function () { flashInput(); }, 400);
+        } else {
+          setStatus('이 브라우저에서는 음성 안내를 지원하지 않아요. 팩스번호를 직접 불러 주세요.');
+          flashInput();
+        }
+        return;
+      }
+      if (!canSpeak) {
+        setStatus('이 브라우저에서는 음성 안내를 지원하지 않아요. 팩스번호를 직접 불러 주세요.');
         return;
       }
       var token = ++speakToken;
