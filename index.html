@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF9F2">
+  <meta name="description" content="해지확인서 팩스 안내 — 보험 종류를 고르고, 내 팩스번호로 바꿔 공유할 수 있는 안내 페이지">
+  <title>📠 해지확인서 팩스 안내</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23EF7B55'/%3E%3Ctext x='32' y='41' font-size='22' font-weight='bold' text-anchor='middle' fill='%23ffffff' font-family='Arial'%3EFAX%3C/text%3E%3C/svg%3E">
+  <style>
+    :root {
+      --cream: #FFF9F2;
+      --peach: #FFE9DE;
+      --mint: #E3F5EE;
+      --coral: #EF7B55;
+      --coral-deep: #D25A34;
+      --green: #1E6B54;
+      --green-deep: #14503F;
+      --brown: #6A4A3A;
+      --brown-soft: #8C6C5C;
+      --line-peach: #FFD2BC;
+      --line-mint: #B7E0CF;
+      --radius-card: 26px;
+      --radius-btn: 18px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    [hidden] { display: none !important; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(520px 260px at 50% -60px, #FFE9DE 0%, rgba(255, 233, 222, 0) 70%),
+        radial-gradient(360px 220px at 100% 30%, rgba(227, 245, 238, 0.9) 0%, rgba(227, 245, 238, 0) 70%),
+        var(--cream);
+      color: var(--brown);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, Roboto, sans-serif;
+      font-size: 18px;
+      line-height: 1.5;
+      letter-spacing: -0.3px;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* ───── 상단 헤더 (3D 엠보싱) ───── */
+    .hero {
+      position: relative;
+      padding: 24px 14px 12px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 130px;
+      height: 130px;
+      left: -46px;
+      top: -40px;
+      background: radial-gradient(circle at 35% 35%, #FFF4D9 0%, #FFE9DE 55%, rgba(255, 233, 222, 0) 72%);
+    }
+
+    .hero::after {
+      width: 118px;
+      height: 118px;
+      right: -40px;
+      top: 6px;
+      background: radial-gradient(circle at 60% 40%, #F2FBF7 0%, #D8F0E6 55%, rgba(216, 240, 230, 0) 72%);
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .title-plate {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 100%;
+      padding: 13px 20px 14px;
+      border-radius: 22px;
+      border: 1.5px solid var(--line-peach);
+      background: linear-gradient(180deg, #FFFDF9 0%, #FFF0E4 100%);
+      box-shadow:
+        0 6px 0 #F5D2BF,
+        0 14px 24px rgba(210, 90, 52, 0.16),
+        inset 0 2px 0 #FFFFFF;
+    }
+
+    h1 {
+      font-size: clamp(21px, 6.6vw, 30px);
+      font-weight: 900;
+      letter-spacing: -0.6px;
+      line-height: 1.15;
+      color: var(--green-deep);
+      text-shadow:
+        0 1px 0 #FFFFFF,
+        0 2px 0 rgba(255, 255, 255, 0.75),
+        0 4px 7px rgba(20, 80, 63, 0.22);
+      white-space: nowrap;
+    }
+
+    .hero-sub {
+      margin: 15px 4px 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--brown-soft);
+      word-break: keep-all;
+    }
+
+    /* ───── 본문 ───── */
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 8px 14px 0;
+    }
+
+    .card {
+      position: relative;
+      border-radius: var(--radius-card);
+      padding: 18px 16px 20px;
+    }
+
+    .card-guide {
+      background: linear-gradient(180deg, #FFF5ED 0%, #FFE9DE 100%);
+      border: 1.5px solid var(--line-peach);
+      box-shadow: 0 8px 20px rgba(210, 90, 52, 0.10), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .card-edit {
+      background: linear-gradient(180deg, #F3FBF7 0%, #E3F5EE 100%);
+      border: 1.5px solid var(--line-mint);
+      box-shadow: 0 8px 20px rgba(30, 107, 84, 0.10), inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .step-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .step-tag.tag-peach {
+      color: var(--coral-deep);
+      background: #FFFBF6;
+      border: 1.5px solid var(--line-peach);
+    }
+
+    .step-tag.tag-mint {
+      color: var(--green);
+      background: #F6FCF9;
+      border: 1.5px solid var(--line-mint);
+    }
+
+    /* 보험 종류 칩 */
+    .chips {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 54px;
+      padding: 6px 6px;
+      border-radius: 16px;
+      border: 2px solid var(--line-peach);
+      background: #FFFBF6;
+      color: var(--brown);
+      font: inherit;
+      font-size: clamp(14.5px, 4.35vw, 18px);
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #F3D3C1;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+      word-break: keep-all;
+      white-space: nowrap;
+    }
+
+    .chip .dot {
+      flex: 0 0 auto;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #FFD2BC;
+      box-shadow: 0 0 0 2px #FFD2BC;
+    }
+
+    .chip:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #F3D3C1;
+    }
+
+    .chip[aria-pressed="true"] {
+      color: #FFFFFF;
+      border-color: #DD643D;
+      background: linear-gradient(180deg, #FF9068 0%, #EF6F49 100%);
+      box-shadow: 0 4px 0 #C95330, 0 8px 14px rgba(210, 90, 52, 0.24);
+      text-shadow: 0 1px 1px rgba(150, 55, 25, 0.35);
+    }
+
+    .chip[aria-pressed="true"] .dot {
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+    }
+
+    .chip[aria-pressed="true"]:active {
+      box-shadow: 0 2px 0 #C95330;
+    }
+
+    /* 안내 문장 */
+    .sentence {
+      margin: 0 4px 14px;
+      font-size: clamp(18px, 5vw, 21px);
+      font-weight: 800;
+      line-height: 1.5;
+      color: #5A3B2C;
+      word-break: keep-all;
+    }
+
+    .sentence .type-word {
+      color: var(--coral-deep);
+      font-weight: 900;
+    }
+
+    /* 팩스번호 큰 표시 */
+    .fax-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 108px;
+      padding: 16px 12px 14px;
+      border-radius: 22px;
+      border: 2.5px dashed #F2926F;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF7F1 100%);
+      box-shadow: 0 5px 0 #F3CDBB, 0 10px 18px rgba(210, 90, 52, 0.10);
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .fax-box:active {
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 #F3CDBB, 0 5px 10px rgba(210, 90, 52, 0.10);
+    }
+
+    .fax-box:focus-visible {
+      outline: 3px solid #2E8A6E;
+      outline-offset: 3px;
+    }
+
+    .fax-number {
+      font-size: clamp(29px, 9.2vw, 42px);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: 0.5px;
+      color: var(--green-deep);
+      text-shadow: 0 1px 0 #FFFFFF, 0 2px 3px rgba(20, 80, 63, 0.14);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .fax-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 15px 7px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FF8B63 0%, #EC6A43 100%);
+      color: #FFFFFF;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      box-shadow: 0 3px 0 #C8532F;
+      text-shadow: 0 1px 1px rgba(150, 55, 25, 0.3);
+    }
+
+    .fax-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 4px;
+      font-size: clamp(17px, 4.7vw, 20px);
+      font-weight: 800;
+      line-height: 1.45;
+      color: #9A5B43;
+      word-break: keep-all;
+    }
+
+    .fax-empty .arr {
+      font-size: 25px;
+      line-height: 1;
+    }
+
+    /* 음성 안내 버튼 */
+    .audio-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 58px;
+      padding: 10px 14px;
+      border-radius: var(--radius-btn);
+      font: inherit;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+      word-break: keep-all;
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid #2E8A6E;
+      outline-offset: 3px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .btn-listen {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: clamp(16.5px, 4.6vw, 19px);
+      color: #FFFFFF;
+      background: linear-gradient(180deg, #2F8D70 0%, #1E6B54 100%);
+      box-shadow: 0 4px 0 #14503F, 0 8px 14px rgba(30, 107, 84, 0.22);
+      text-shadow: 0 1px 1px rgba(10, 50, 38, 0.4);
+    }
+
+    .btn-listen:active:not(:disabled) {
+      box-shadow: 0 2px 0 #14503F;
+    }
+
+    .btn-listen.speaking {
+      background: linear-gradient(180deg, #F59A3C 0%, #E67F1F 100%);
+      box-shadow: 0 4px 0 #B85F0E, 0 8px 14px rgba(230, 127, 31, 0.24);
+    }
+
+    .btn-listen:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .btn-stop {
+      flex: 0 0 auto;
+      min-width: 102px;
+      font-size: clamp(16px, 4.4vw, 18px);
+      color: var(--brown);
+      background: #FFF9F2;
+      border: 2px solid #E9C7B5;
+      box-shadow: 0 4px 0 #E9C7B5;
+    }
+
+    .btn-stop:active:not(:disabled) {
+      box-shadow: 0 2px 0 #E9C7B5;
+    }
+
+    .btn-stop:disabled {
+      opacity: 0.42;
+      cursor: default;
+      color: #A88C7D;
+      background: #FBF3EC;
+    }
+
+    .speak-status {
+      min-height: 26px;
+      margin: 10px 4px 0;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.4;
+      color: var(--green);
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .btn-msg {
+      width: 100%;
+      margin-top: 12px;
+      font-size: clamp(17px, 4.7vw, 19px);
+      color: #7A4630;
+      background: #FFFBF6;
+      border: 2px solid #FFC9AE;
+      box-shadow: 0 4px 0 #FFD8C6;
+    }
+
+    .btn-msg:active:not(:disabled) {
+      box-shadow: 0 2px 0 #FFD8C6;
+    }
+
+    /* 내 팩스번호 바꾸기 */
+    .edit-title {
+      margin-bottom: 5px;
+      font-size: clamp(19px, 5vw, 22px);
+      font-weight: 900;
+      color: var(--green-deep);
+      letter-spacing: -0.4px;
+    }
+
+    .edit-desc {
+      margin-bottom: 14px;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #4E7A6B;
+      word-break: keep-all;
+    }
+
+    .field-label {
+      display: block;
+      margin: 0 4px 7px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .fax-input {
+      display: block;
+      width: 100%;
+      height: 66px;
+      padding: 0 10px;
+      border-radius: var(--radius-btn);
+      border: 2.5px solid #9FD3BE;
+      background: #FFFFFF;
+      color: var(--green-deep);
+      font: inherit;
+      font-size: clamp(22px, 6.4vw, 28px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-align: center;
+      box-shadow: inset 0 3px 6px rgba(30, 107, 84, 0.10);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .fax-input::placeholder {
+      color: #9CC2B3;
+      font-weight: 700;
+      font-size: 0.8em;
+      letter-spacing: -0.3px;
+    }
+
+    .fax-input:focus {
+      border-color: var(--coral);
+      box-shadow: 0 0 0 4px rgba(239, 123, 85, 0.18), inset 0 3px 6px rgba(30, 107, 84, 0.08);
+    }
+
+    .input-hint {
+      margin: 8px 4px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #5D8477;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .btn-apply {
+      width: 100%;
+      margin-top: 12px;
+      font-size: clamp(17.5px, 4.9vw, 20px);
+      color: #FFFFFF;
+      background: linear-gradient(180deg, #FF8E66 0%, #EE6F48 100%);
+      box-shadow: 0 4px 0 #C8532F, 0 8px 14px rgba(210, 90, 52, 0.20);
+      text-shadow: 0 1px 1px rgba(150, 55, 25, 0.35);
+    }
+
+    .btn-apply:active:not(:disabled) {
+      box-shadow: 0 2px 0 #C8532F;
+    }
+
+    .share-box {
+      margin-top: 16px;
+      padding: 14px 13px 14px;
+      border-radius: 20px;
+      border: 2px solid #BDDFD1;
+      background: #FFFBF6;
+    }
+
+    .share-title {
+      margin-bottom: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .link-preview {
+      min-height: 46px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px dashed #BDDFD1;
+      background: #F6FBF9;
+      color: var(--brown);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: break-all;
+      letter-spacing: 0;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .link-preview.empty {
+      color: #8AA79B;
+    }
+
+    .link-preview.flash {
+      border-color: var(--coral);
+      background: #FFF1E8;
+    }
+
+    .btn-share {
+      width: 100%;
+      font-size: clamp(17px, 4.75vw, 19px);
+      color: #FFFFFF;
+      background: linear-gradient(180deg, #2F8D70 0%, #1E6B54 100%);
+      box-shadow: 0 4px 0 #14503F, 0 8px 14px rgba(30, 107, 84, 0.20);
+      text-shadow: 0 1px 1px rgba(10, 50, 38, 0.4);
+    }
+
+    .btn-share:active:not(:disabled) {
+      box-shadow: 0 2px 0 #14503F;
+    }
+
+    .share-hint {
+      margin: 10px 4px 0;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #5D8477;
+      word-break: keep-all;
+      text-align: center;
+    }
+
+    .btn-reset {
+      width: 100%;
+      margin-top: 14px;
+      min-height: 52px;
+      font-size: 16.5px;
+      color: var(--brown-soft);
+      background: transparent;
+      border: 2px dashed #A9CFC0;
+      box-shadow: none;
+    }
+
+    .btn-reset:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    /* 토스트 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      max-width: calc(100vw - 32px);
+      padding: 13px 20px;
+      border-radius: 999px;
+      background: #174E3E;
+      color: #FFF9F2;
+      font-size: 16.5px;
+      font-weight: 800;
+      line-height: 1.4;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(10, 50, 38, 0.32);
+      opacity: 0;
+      transform: translate(-50%, 18px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      word-break: keep-all;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 340px) {
+      .card { padding: 16px 12px 18px; }
+      .chips { gap: 8px; }
+      .audio-row { gap: 8px; }
+      .btn-stop { min-width: 88px; }
+    }
+
+    @media (min-width: 640px) {
+      .hero { padding-top: 34px; }
+      main { padding-top: 14px; }
+      .card { padding: 22px 22px 24px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="title-plate">
+        <h1>📠 해지확인서 팩스 안내</h1>
+      </div>
+      <p class="hero-sub">보험 종류를 고르고, 내 팩스번호로 바꿔서 공유하세요</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 안내 카드 -->
+    <section class="card card-guide" id="guideCard" aria-labelledby="guideTagText">
+      <div class="step-tag tag-peach" id="guideTagText">1 · 보험 종류를 골라 주세요</div>
+
+      <div class="chips" id="chips" role="group" aria-label="보험 종류 선택"></div>
+
+      <p class="sentence" id="sentence"><span class="type-word" id="sentType">운전자보험</span> 해지 후 해지확인서를 아래 팩스번호로 보내주세요.</p>
+
+      <button class="fax-box empty" id="faxBox" type="button" aria-label="아래에서 내 팩스번호를 입력하러 가기">
+        <span class="fax-number" id="faxNumber" hidden></span>
+        <span class="fax-badge" id="faxBadge" hidden>📋 누르면 복사</span>
+        <span class="fax-empty" id="faxEmpty">
+          <span class="arr" aria-hidden="true">👉</span>
+          <span>아래에서 내 팩스번호를 입력해 주세요</span>
+        </span>
+      </button>
+
+      <div class="audio-row">
+        <button class="btn btn-listen" id="speakBtn" type="button">
+          <span aria-hidden="true">🔊</span><span id="speakBtnLabel">음성으로 안내 듣기</span>
+        </button>
+        <button class="btn btn-stop" id="stopBtn" type="button" disabled>
+          <span aria-hidden="true">⏹</span><span>멈춤</span>
+        </button>
+      </div>
+      <p class="speak-status" id="speakStatus" role="status" aria-live="polite"></p>
+
+      <button class="btn btn-msg" id="copyMsgBtn" type="button">
+        <span aria-hidden="true">💬</span><span>안내 문자 복사</span>
+      </button>
+    </section>
+
+    <!-- 2. 내 팩스번호 바꾸기 · 공유 링크 만들기 -->
+    <section class="card card-edit" id="editCard" aria-labelledby="editTitle">
+      <div class="step-tag tag-mint">2 · 내 번호로 바꾸기</div>
+      <h2 class="edit-title" id="editTitle">내 팩스번호 바꾸기</h2>
+      <p class="edit-desc">내 팩스번호를 넣고 적용하면, 이 화면의 번호와 공유 링크가 내 번호로 바뀌어요.</p>
+
+      <label class="field-label" for="faxInput">내 팩스번호</label>
+      <input class="fax-input" id="faxInput" type="tel" inputmode="tel" autocomplete="tel"
+             maxlength="16" placeholder="예: 0504-000-0000" aria-describedby="faxInputHint">
+      <p class="input-hint" id="faxInputHint">숫자만 입력해도 하이픈(-)이 저절로 들어가요.</p>
+
+      <button class="btn btn-apply" id="applyBtn" type="button">
+        <span aria-hidden="true">💾</span><span>내 번호 적용하기</span>
+      </button>
+
+      <div class="share-box">
+        <p class="share-title">🔗 내 번호 전용 링크</p>
+        <div class="link-preview empty" id="linkPreview" aria-live="polite">번호를 적용하면 내 번호 전용 링크가 만들어져요.</div>
+        <button class="btn btn-share" id="shareBtn" type="button">
+          <span aria-hidden="true">🔗</span><span>내 번호 전용 링크 복사</span>
+        </button>
+        <p class="share-hint">링크를 받은 분도 자기 팩스번호를 넣어 똑같이 쓸 수 있어요.</p>
+      </div>
+
+      <button class="btn btn-reset" id="resetBtn" type="button">
+        <span aria-hidden="true">↺</span><span>번호 초기화</span>
+      </button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ───── 기준값 ───── */
+    var TYPES = [
+      { key: 'driver',  label: '운전자보험' },
+      { key: 'auto',    label: '자동차보험' },
+      { key: 'health',  label: '건강·실손보험' },
+      { key: 'general', label: '일반 보험' }
+    ];
+    var STORE_FAX = 'faxGuide.fax';
+    var STORE_TYPE = 'faxGuide.type';
+    var MIN_DIGITS = 8;
+    var MAX_DIGITS = 11;
+    var DIGIT_NAMES = ['공', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+
+    var state = { fax: '', type: 'driver' };
+
+    /* ───── DOM ───── */
+    var chipsEl = document.getElementById('chips');
+    var sentType = document.getElementById('sentType');
+    var faxBox = document.getElementById('faxBox');
+    var faxNumber = document.getElementById('faxNumber');
+    var faxBadge = document.getElementById('faxBadge');
+    var faxEmpty = document.getElementById('faxEmpty');
+    var speakBtn = document.getElementById('speakBtn');
+    var speakBtnLabel = document.getElementById('speakBtnLabel');
+    var stopBtn = document.getElementById('stopBtn');
+    var speakStatus = document.getElementById('speakStatus');
+    var copyMsgBtn = document.getElementById('copyMsgBtn');
+    var faxInput = document.getElementById('faxInput');
+    var applyBtn = document.getElementById('applyBtn');
+    var shareBtn = document.getElementById('shareBtn');
+    var linkPreview = document.getElementById('linkPreview');
+    var resetBtn = document.getElementById('resetBtn');
+    var toastEl = document.getElementById('toast');
+    var guideCard = document.getElementById('guideCard');
+
+    /* ───── 보관함(안전 처리) ───── */
+    function storeGet(key) {
+      try { return window.localStorage.getItem(key) || ''; } catch (e) { return ''; }
+    }
+    function storeSet(key, value) {
+      try { window.localStorage.setItem(key, value); } catch (e) { /* 저장 못 해도 화면은 동작 */ }
+    }
+    function storeRemove(key) {
+      try { window.localStorage.removeItem(key); } catch (e) { /* 무시 */ }
+    }
+
+    /* ───── 번호 정리 ───── */
+    function onlyDigits(text) {
+      return String(text == null ? '' : text).replace(/[^0-9]/g, '');
+    }
+
+    function formatFax(digits) {
+      var d = onlyDigits(digits).slice(0, MAX_DIGITS);
+      if (!d) return '';
+      if (d.length <= 3) return d;
+      if (d.indexOf('02') === 0) {
+        if (d.length <= 5) return '02-' + d.slice(2);
+        if (d.length <= 9) return '02-' + d.slice(2, 5) + '-' + d.slice(5);
+        return '02-' + d.slice(2, 6) + '-' + d.slice(6, 10);
+      }
+      if (/^050[0-9]/.test(d) && d.length > 4) {
+        return d.slice(0, 4) + '-' + d.slice(4, 7) + (d.length > 7 ? '-' + d.slice(7, 11) : '');
+      }
+      if (d.length <= 6) return d.slice(0, 3) + '-' + d.slice(3);
+      if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6, 10);
+      return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7, 11);
+    }
+
+    function isValidDigits(digits) {
+      return digits.length >= MIN_DIGITS && digits.length <= MAX_DIGITS;
+    }
+
+    /* 주소의 ?fax= 값 검사: 숫자·하이픈만, 16자 이하, 8~11자리 */
+    function parseFaxParam(raw) {
+      if (typeof raw !== 'string') return '';
+      if (raw.length === 0 || raw.length > 16) return '';
+      if (!/^[0-9-]+$/.test(raw)) return '';
+      var digits = raw.replace(/-/g, '');
+      if (!isValidDigits(digits)) return '';
+      return formatFax(digits);
+    }
+
+    function findType(key) {
+      for (var i = 0; i < TYPES.length; i++) {
+        if (TYPES[i].key === key) return TYPES[i];
+      }
+      return null;
+    }
+
+    function currentType() {
+      return findType(state.type) || TYPES[0];
+    }
+
+    /* ───── 토스트 ───── */
+    var toastTimer = null;
+    function toast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(function () {
+        toastEl.classList.remove('show');
+      }, 2200);
+    }
+
+    /* ───── 복사 (클립보드 + 폴백) ───── */
+    function copyText(text) {
+      return new Promise(function (resolve) {
+        var done = function (ok) { resolve(!!ok); };
+
+        function fallback() {
+          var ok = false;
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '0';
+            ta.style.left = '-9999px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, ta.value.length);
+            ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (e) { ok = false; }
+          done(ok);
+        }
+
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+          } else {
+            fallback();
+          }
+        } catch (e) {
+          fallback();
+        }
+      });
+    }
+
+    /* ───── 칩 만들기 ───── */
+    var chipButtons = [];
+    function buildChips() {
+      chipsEl.textContent = '';
+      chipButtons = [];
+      TYPES.forEach(function (t) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.setAttribute('data-type', t.key);
+        b.setAttribute('aria-pressed', 'false');
+        var dot = document.createElement('span');
+        dot.className = 'dot';
+        dot.setAttribute('aria-hidden', 'true');
+        var label = document.createElement('span');
+        label.className = 'chip-label';
+        label.textContent = t.label;
+        b.appendChild(dot);
+        b.appendChild(label);
+        b.addEventListener('click', function () {
+          setType(t.key, { save: true, syncUrl: true });
+          toast(t.label + ' 안내로 바꿨어요.');
+        });
+        chipsEl.appendChild(b);
+        chipButtons.push(b);
+      });
+    }
+
+    /* ───── 화면 그리기 ───── */
+    function renderType() {
+      var t = currentType();
+      sentType.textContent = t.label;
+      chipButtons.forEach(function (b) {
+        var on = b.getAttribute('data-type') === t.key;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    function renderFax() {
+      var has = !!state.fax;
+      faxBox.classList.toggle('empty', !has);
+      faxNumber.hidden = !has;
+      faxBadge.hidden = !has;
+      faxEmpty.hidden = has;
+      if (has) {
+        faxNumber.textContent = state.fax;
+        faxBox.setAttribute('aria-label', '팩스번호 ' + state.fax + ' 복사하기');
+      } else {
+        faxNumber.textContent = '';
+        faxBox.setAttribute('aria-label', '아래에서 내 팩스번호를 입력하러 가기');
+      }
+    }
+
+    function buildShareUrl() {
+      if (!state.fax) return '';
+      var params = new URLSearchParams();
+      params.set('fax', state.fax);
+      params.set('type', state.type);
+      return window.location.origin + window.location.pathname + '?' + params.toString();
+    }
+
+    function renderShare() {
+      if (state.fax) {
+        linkPreview.classList.remove('empty');
+        linkPreview.textContent = buildShareUrl();
+      } else {
+        linkPreview.classList.add('empty');
+        linkPreview.textContent = '번호를 적용하면 내 번호 전용 링크가 만들어져요.';
+      }
+    }
+
+    function syncUrl() {
+      var url = state.fax
+        ? buildShareUrl()
+        : window.location.origin + window.location.pathname;
+      try { window.history.replaceState(null, '', url); } catch (e) { /* 무시 */ }
+    }
+
+    function setType(key, opts) {
+      if (!findType(key)) key = 'driver';
+      state.type = key;
+      renderType();
+      renderShare();
+      if (opts && opts.save) storeSet(STORE_TYPE, key);
+      if (opts && opts.syncUrl) syncUrl();
+    }
+
+    function setFax(formatted, opts) {
+      state.fax = formatted || '';
+      renderFax();
+      renderShare();
+      if (opts && opts.save) storeSet(STORE_FAX, state.fax);
+      if (opts && opts.syncUrl) syncUrl();
+    }
+
+    /* ───── 입력칸 ───── */
+    function reformatInput() {
+      var raw = faxInput.value;
+      var caret = faxInput.selectionStart == null ? raw.length : faxInput.selectionStart;
+      var digitsBefore = onlyDigits(raw.slice(0, caret)).length;
+      var digits = onlyDigits(raw).slice(0, MAX_DIGITS);
+      var formatted = formatFax(digits);
+      if (raw !== formatted) {
+        faxInput.value = formatted;
+        var pos = formatted.length;
+        if (digitsBefore === 0) {
+          pos = 0;
+        } else {
+          var count = 0;
+          for (var i = 0; i < formatted.length; i++) {
+            if (/[0-9]/.test(formatted.charAt(i))) count++;
+            if (count === digitsBefore) { pos = i + 1; break; }
+          }
+        }
+        try { faxInput.setSelectionRange(pos, pos); } catch (e) { /* 무시 */ }
+      }
+    }
+
+    function flashInput() {
+      try { faxInput.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { faxInput.scrollIntoView(); }
+      window.setTimeout(function () { try { faxInput.focus({ preventScroll: true }); } catch (e) { faxInput.focus(); } }, 320);
+    }
+
+    function applyFromInput() {
+      var digits = onlyDigits(faxInput.value);
+      if (!digits) {
+        toast('내 팩스번호를 먼저 입력해 주세요.');
+        faxInput.focus();
+        return;
+      }
+      if (!isValidDigits(digits)) {
+        toast('팩스번호를 다시 확인해 주세요.');
+        faxInput.focus();
+        return;
+      }
+      var formatted = formatFax(digits);
+      faxInput.value = formatted;
+      setFax(formatted, { save: true, syncUrl: true });
+      toast('내 팩스번호를 적용했어요.');
+      try { guideCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { guideCard.scrollIntoView(); }
+    }
+
+    /* ───── 음성 안내 ───── */
+    var canSpeak = ('speechSynthesis' in window) && (typeof window.SpeechSynthesisUtterance === 'function');
+    var koVoice = null;
+    var speakToken = 0;
+    var speaking = false;
+
+    function pickVoice() {
+      if (!canSpeak) return;
+      var voices = [];
+      try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+      koVoice = null;
+      for (var i = 0; i < voices.length; i++) {
+        var lang = String(voices[i].lang || '').toLowerCase();
+        if (lang.indexOf('ko') === 0) {
+          if (lang === 'ko-kr' || !koVoice) koVoice = voices[i];
+          if (lang === 'ko-kr') break;
+        }
+      }
+    }
+
+    function setStatus(text) {
+      speakStatus.textContent = text || '';
+    }
+
+    function setSpeaking(on) {
+      speaking = !!on;
+      speakBtn.classList.toggle('speaking', speaking);
+      stopBtn.disabled = !speaking;
+      speakBtn.setAttribute('aria-pressed', speaking ? 'true' : 'false');
+      speakBtnLabel.textContent = speaking ? '듣는 중…' : '음성으로 안내 듣기';
+    }
+
+    function digitNames(fax) {
+      return fax.split('-').filter(function (g) { return g.length > 0; }).map(function (group) {
+        return group.split('').map(function (ch) { return DIGIT_NAMES[Number(ch)]; }).join(' ');
+      });
+    }
+
+    function speechParts() {
+      var label = currentType().label;
+      var groups = digitNames(state.fax);
+      return [
+        { text: '해지확인서 팩스번호 안내입니다.', rate: 0.92 },
+        { text: label + ' 해지 후 해지확인서를 다음 팩스번호로 보내 주세요.', rate: 0.86 },
+        { text: '팩스번호는 ' + groups.join(', ') + ' 입니다.', rate: 0.68 }
+      ];
+    }
+
+    function stopSpeaking(silent) {
+      speakToken++;
+      if (canSpeak) {
+        try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+      }
+      setSpeaking(false);
+      if (!silent) setStatus('⏹ 음성 안내를 멈췄어요.');
+    }
+
+    function startSpeaking() {
+      if (!canSpeak) {
+        setStatus('이 브라우저에서는 음성 안내를 지원하지 않아요. 팩스번호를 직접 불러 주세요.');
+        return;
+      }
+      if (!state.fax) {
+        toast('먼저 팩스번호를 넣어 주세요.');
+        flashInput();
+        return;
+      }
+      var token = ++speakToken;
+      try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+      setSpeaking(true);
+      setStatus('🔊 안내를 준비하고 있어요…');
+
+      window.setTimeout(function () {
+        if (token !== speakToken) return;
+        if (!koVoice) pickVoice();
+        var parts = speechParts();
+        var hasStarted = false;
+        parts.forEach(function (part, index) {
+          var u = new window.SpeechSynthesisUtterance(part.text);
+          u.lang = 'ko-KR';
+          u.rate = part.rate;
+          u.pitch = 1;
+          u.volume = 1;
+          if (koVoice) u.voice = koVoice;
+
+          u.onstart = function () {
+            if (token !== speakToken) return;
+            hasStarted = true;
+            setStatus('🔊 안내를 듣고 있어요 (' + (index + 1) + ' / ' + parts.length + ')');
+          };
+          u.onend = function () {
+            if (token !== speakToken) return;
+            if (index === parts.length - 1) {
+              setSpeaking(false);
+              setStatus('🎧 안내를 다 들었어요. 다시 들으려면 버튼을 눌러 주세요.');
+            }
+          };
+          u.onerror = function (ev) {
+            if (token !== speakToken) return;
+            var code = ev && ev.error ? ev.error : '';
+            if (code === 'interrupted' || code === 'canceled') return;
+            setSpeaking(false);
+            setStatus('🔊 음성 안내를 재생하지 못했어요. 팩스번호를 직접 불러 주세요.');
+          };
+          window.speechSynthesis.speak(u);
+        });
+
+        // 음성 엔진이 아예 시작하지 못하는 기기에서는 안내 문구로 바꿔 준다.
+        window.setTimeout(function () {
+          if (token !== speakToken || hasStarted) return;
+          speakToken++;
+          try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+          setSpeaking(false);
+          setStatus('🔊 음성 안내를 시작하지 못했어요. 팩스번호를 직접 불러 주세요.');
+        }, 4000);
+      }, 90);
+    }
+
+    /* ───── 버튼 동작 ───── */
+    faxBox.addEventListener('click', function () {
+      if (!state.fax) {
+        flashInput();
+        return;
+      }
+      copyText(state.fax).then(function (ok) {
+        if (ok) toast('팩스번호를 복사했어요.');
+        else toast('복사가 안 되면 번호를 길게 눌러 직접 복사해 주세요.');
+      });
+    });
+
+    speakBtn.addEventListener('click', function () {
+      if (speaking) {
+        stopSpeaking(true);
+        startSpeaking();
+      } else {
+        startSpeaking();
+      }
+    });
+
+    stopBtn.addEventListener('click', function () {
+      stopSpeaking(false);
+    });
+
+    copyMsgBtn.addEventListener('click', function () {
+      if (!state.fax) {
+        toast('팩스번호를 먼저 넣어 주세요.');
+        flashInput();
+        return;
+      }
+      var label = currentType().label;
+      var message = '[' + label + '] 해지확인서 보내실 팩스번호는 ' + state.fax + ' 입니다.';
+      copyText(message).then(function (ok) {
+        if (ok) toast('안내 문자를 복사했어요.');
+        else toast('복사가 안 되면 직접 적어 주세요.');
+      });
+    });
+
+    faxInput.addEventListener('input', reformatInput);
+    faxInput.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        applyFromInput();
+      }
+    });
+
+    applyBtn.addEventListener('click', applyFromInput);
+
+    shareBtn.addEventListener('click', function () {
+      if (!state.fax) {
+        toast('먼저 내 팩스번호를 입력하고 적용해 주세요.');
+        flashInput();
+        return;
+      }
+      var url = buildShareUrl();
+      copyText(url).then(function (ok) {
+        if (ok) {
+          toast('내 번호 전용 링크를 복사했어요.');
+          linkPreview.classList.add('flash');
+          window.setTimeout(function () { linkPreview.classList.remove('flash'); }, 1200);
+        } else {
+          toast('링크 복사가 안 됐어요. 미리보기 주소를 길게 눌러 복사해 주세요.');
+        }
+      });
+    });
+
+    resetBtn.addEventListener('click', function () {
+      stopSpeaking(true);
+      setStatus('');
+      state.fax = '';
+      storeRemove(STORE_FAX);
+      faxInput.value = '';
+      syncUrl();
+      renderFax();
+      renderShare();
+      toast('저장된 번호를 지웠어요.');
+    });
+
+    window.addEventListener('pagehide', function () {
+      if (canSpeak) {
+        try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+      }
+    });
+
+    /* ───── 시작 ───── */
+    function init() {
+      buildChips();
+
+      var params = new URLSearchParams(window.location.search);
+      var paramFax = parseFaxParam(params.get('fax'));
+      var paramTypeRaw = params.get('type') || '';
+      var paramType = findType(paramTypeRaw) ? paramTypeRaw : '';
+
+      var storedFaxDigits = onlyDigits(storeGet(STORE_FAX));
+      var storedFax = isValidDigits(storedFaxDigits) ? formatFax(storedFaxDigits) : '';
+      var storedType = findType(storeGet(STORE_TYPE)) ? storeGet(STORE_TYPE) : '';
+
+      state.fax = paramFax || storedFax;
+      state.type = paramType || (paramFax ? 'driver' : (storedType || 'driver'));
+
+      faxInput.value = state.fax;
+      renderType();
+      renderFax();
+      renderShare();
+
+      if (!canSpeak) {
+        speakBtn.disabled = true;
+        setStatus('이 브라우저에서는 음성 안내를 지원하지 않아요. 팩스번호를 직접 불러 주세요.');
+      } else {
+        pickVoice();
+        if (typeof window.speechSynthesis.addEventListener === 'function') {
+          window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+        }
+      }
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
