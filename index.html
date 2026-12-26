@@ -417,6 +417,22 @@
       word-break: keep-all;
     }
 
+    /* 인앱 브라우저(카톡·네이버 등)에서 음성이 막힐 때 뜨는 안내 */
+    .inapp-guide {
+      margin: 10px 0 0;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 2px solid #FFC9AE;
+      background: #FFFBF6;
+      color: #7A4630;
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.5;
+      text-align: center;
+      word-break: keep-all;
+      box-shadow: 0 3px 0 #FFD8C6;
+    }
+
     .btn-msg {
       width: 100%;
       margin-top: 12px;
@@ -673,6 +689,7 @@
         </button>
       </div>
       <p class="speak-status" id="speakStatus" role="status" aria-live="polite"></p>
+      <p class="inapp-guide" id="inappGuide" role="note" hidden><span aria-hidden="true">📱</span> 카톡·앱 안에서 열면 음성이 막힐 수 있어요. 오른쪽 위 <b>⋮</b> → '<b>다른 브라우저로 열기</b>'(크롬)로 열어 주세요.</p>
 
       <button class="btn btn-msg" id="copyMsgBtn" type="button">
         <span aria-hidden="true">💬</span><span>안내 문자 복사</span>
@@ -741,6 +758,7 @@
     var speakBtnLabel = document.getElementById('speakBtnLabel');
     var stopBtn = document.getElementById('stopBtn');
     var speakStatus = document.getElementById('speakStatus');
+    var inappGuide = document.getElementById('inappGuide');
     var copyMsgBtn = document.getElementById('copyMsgBtn');
     var faxInput = document.getElementById('faxInput');
     var applyBtn = document.getElementById('applyBtn');
@@ -1000,9 +1018,12 @@
 
     /* ───── 음성 안내 ───── */
     var canSpeak = ('speechSynthesis' in window) && (typeof window.SpeechSynthesisUtterance === 'function');
+    var isInApp = /KAKAOTALK|KAKAOSTORY|NAVER|Instagram|FBAN|FBAV/i.test(navigator.userAgent || '');
     var koVoice = null;
     var speakToken = 0;
     var speaking = false;
+    var startTimer = null;
+    var partTimer = null;
 
     function pickVoice() {
       if (!canSpeak) return;
@@ -1016,10 +1037,20 @@
           if (lang === 'ko-kr') break;
         }
       }
+      // 한국어 음성을 못 찾으면 koVoice는 null로 두고 u.lang = 'ko-KR'만 지정한다.
+      // (기기 기본 한국어 TTS가 그대로 잡히게 하려는 것)
     }
 
     function setStatus(text) {
       speakStatus.textContent = text || '';
+    }
+
+    function showInAppGuide() {
+      if (isInApp && inappGuide) inappGuide.hidden = false;
+    }
+
+    function hideInAppGuide() {
+      if (inappGuide) inappGuide.hidden = true;
     }
 
     function setSpeaking(on) {
@@ -1046,8 +1077,14 @@
       ];
     }
 
+    function clearSpeakTimers() {
+      if (startTimer) { window.clearTimeout(startTimer); startTimer = null; }
+      if (partTimer) { window.clearTimeout(partTimer); partTimer = null; }
+    }
+
     function stopSpeaking(silent) {
       speakToken++;
+      clearSpeakTimers();
       if (canSpeak) {
         try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
       }
@@ -1055,81 +1092,123 @@
       if (!silent) setStatus('⏹ 음성 안내를 멈췄어요.');
     }
 
+    function makeUtterance(text, rate) {
+      var u = new window.SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      u.rate = rate;
+      u.pitch = 1;
+      u.volume = 1;
+      if (koVoice) u.voice = koVoice; // 없으면 지정하지 않음 → 기기 기본 한국어 음성
+      return u;
+    }
+
     function startSpeaking() {
-      if (!state.fax) {
+      var isPrompt = !state.fax;
+      var parts;
+      if (isPrompt) {
         toast('먼저 팩스번호를 넣어 주세요.');
-        if (canSpeak) {
-          speakToken++;
-          try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
-          if (!koVoice) pickVoice();
-          var prompt = new window.SpeechSynthesisUtterance('먼저 아래에서 내 팩스번호를 입력하고, 내 번호 적용하기를 눌러 주세요.');
-          prompt.lang = 'ko-KR';
-          prompt.rate = 0.9;
-          prompt.pitch = 1;
-          prompt.volume = 1;
-          if (koVoice) prompt.voice = koVoice;
-          window.speechSynthesis.speak(prompt);
-          setStatus('🔊 아래에서 내 팩스번호를 입력해 주세요.');
-          window.setTimeout(function () { flashInput(); }, 400);
-        } else {
+        if (!canSpeak) {
           setStatus('이 브라우저에서는 음성 안내를 지원하지 않아요. 팩스번호를 직접 불러 주세요.');
+          showInAppGuide();
           flashInput();
+          return;
         }
-        return;
-      }
-      if (!canSpeak) {
+        parts = [{ text: '먼저 아래에서 내 팩스번호를 입력하고, 내 번호 적용하기를 눌러 주세요.', rate: 0.9 }];
+      } else if (!canSpeak) {
         setStatus('이 브라우저에서는 음성 안내를 지원하지 않아요. 팩스번호를 직접 불러 주세요.');
+        showInAppGuide();
         return;
+      } else {
+        parts = speechParts();
       }
+
+      // 클릭(사용자 조작) 이벤트 안에서 곧바로 speak()를 호출한다.
+      // setTimeout 안에서 부르면 모바일 브라우저가 자동 재생으로 보고 음성을 막을 수 있다.
       var token = ++speakToken;
-      try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+      clearSpeakTimers();
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+      } catch (e) { /* 무시 */ }
+      try { window.speechSynthesis.resume(); } catch (e) { /* 무시 */ }
+      if (!koVoice) pickVoice();
+
       setSpeaking(true);
-      setStatus('🔊 안내를 준비하고 있어요…');
+      setStatus(isPrompt ? '🔊 아래에서 내 팩스번호를 입력해 주세요.' : '🔊 안내를 준비하고 있어요…');
 
-      window.setTimeout(function () {
+      var hasStarted = false;
+
+      function fail() {
         if (token !== speakToken) return;
-        if (!koVoice) pickVoice();
-        var parts = speechParts();
-        var hasStarted = false;
-        parts.forEach(function (part, index) {
-          var u = new window.SpeechSynthesisUtterance(part.text);
-          u.lang = 'ko-KR';
-          u.rate = part.rate;
-          u.pitch = 1;
-          u.volume = 1;
-          if (koVoice) u.voice = koVoice;
+        speakToken++;
+        clearSpeakTimers();
+        try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+        setSpeaking(false);
+        setStatus('🔊 음성 안내를 시작하지 못했어요. 팩스번호를 직접 불러 주세요.');
+        showInAppGuide();
+      }
 
-          u.onstart = function () {
-            if (token !== speakToken) return;
-            hasStarted = true;
-            setStatus('🔊 안내를 듣고 있어요 (' + (index + 1) + ' / ' + parts.length + ')');
-          };
-          u.onend = function () {
-            if (token !== speakToken) return;
-            if (index === parts.length - 1) {
-              setSpeaking(false);
-              setStatus('🎧 안내를 다 들었어요. 다시 들으려면 버튼을 눌러 주세요.');
-            }
-          };
-          u.onerror = function (ev) {
-            if (token !== speakToken) return;
-            var code = ev && ev.error ? ev.error : '';
-            if (code === 'interrupted' || code === 'canceled') return;
-            setSpeaking(false);
-            setStatus('🔊 음성 안내를 재생하지 못했어요. 팩스번호를 직접 불러 주세요.');
-          };
-          window.speechSynthesis.speak(u);
-        });
-
-        // 음성 엔진이 아예 시작하지 못하는 기기에서는 안내 문구로 바꿔 준다.
-        window.setTimeout(function () {
-          if (token !== speakToken || hasStarted) return;
-          speakToken++;
-          try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ }
+      function speakPart(index) {
+        if (token !== speakToken) return;
+        if (index >= parts.length) {
           setSpeaking(false);
-          setStatus('🔊 음성 안내를 시작하지 못했어요. 팩스번호를 직접 불러 주세요.');
-        }, 4000);
-      }, 90);
+          setStatus(isPrompt ? '🔊 아래에서 내 팩스번호를 입력해 주세요.' : '🎧 안내를 다 들었어요. 다시 들으려면 버튼을 눌러 주세요.');
+          return;
+        }
+        var part = parts[index];
+        var u = makeUtterance(part.text, part.rate);
+        var advanced = false;
+
+        function advance() {
+          if (advanced) return;
+          advanced = true;
+          if (partTimer) { window.clearTimeout(partTimer); partTimer = null; }
+          if (token !== speakToken) return;
+          speakPart(index + 1);
+        }
+
+        u.onstart = function () {
+          if (token !== speakToken) return;
+          hasStarted = true;
+          if (startTimer) { window.clearTimeout(startTimer); startTimer = null; }
+          hideInAppGuide();
+          setStatus(isPrompt ? '🔊 아래에서 내 팩스번호를 입력해 주세요.' : ('🔊 안내를 듣고 있어요 (' + (index + 1) + ' / ' + parts.length + ')'));
+        };
+        u.onend = function () {
+          if (token !== speakToken) return;
+          advance(); // 다음 문장은 앞 문장이 끝난 뒤에 이어서 재생
+        };
+        u.onerror = function (ev) {
+          if (token !== speakToken) return;
+          var code = ev && ev.error ? ev.error : '';
+          if (code === 'interrupted' || code === 'canceled') return;
+          if (!hasStarted) { fail(); return; }
+          advance();
+        };
+
+        // onend 이벤트가 오지 않는 기기를 대비: 문장 길이에 맞춘 최대 시간 뒤 다음 문장으로 넘어간다.
+        var budget = Math.max(4000, part.text.length * 550);
+        partTimer = window.setTimeout(function () {
+          if (token !== speakToken) return;
+          if (!hasStarted) { fail(); return; }
+          advance();
+        }, budget);
+
+        try {
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          fail();
+        }
+      }
+
+      // 첫 문장은 이 클릭 처리 안에서 동기로 바로 재생한다.
+      speakPart(0);
+      if (isPrompt) window.setTimeout(function () { flashInput(); }, 400);
+
+      // 4초 안에 첫 소리가 시작되지 않으면 실패로 보고(인앱이면 크롬으로 열라는 안내를 띄운다)
+      startTimer = window.setTimeout(function () {
+        if (token !== speakToken || hasStarted) return;
+        fail();
+      }, 4000);
     }
 
     /* ───── 버튼 동작 ───── */
@@ -1241,6 +1320,7 @@
       if (!canSpeak) {
         speakBtn.disabled = true;
         setStatus('이 브라우저에서는 음성 안내를 지원하지 않아요. 팩스번호를 직접 불러 주세요.');
+        showInAppGuide();
       } else {
         pickVoice();
         if (typeof window.speechSynthesis.addEventListener === 'function') {
